@@ -1,0 +1,29 @@
+# ORTE-IMPORT VORLAGE
+# Format: ort;plz1,plz2,plz3,...
+# Jeder Ort in einer Zeile, mehrere PLZ mit Komma getrennt
+# Beispiel:
+Wien;1010,1020,1030,1040,1050,1060,1070,1080,1090,1100,1110,1120,1130,1140,1150,1160,1170,1180,1190,1200
+Linz;4020,4040
+Salzburg;5020,5023,5026
+Graz;8010,8020,8041,8042,8043,8044,8045,8046,8047
+Innsbruck;6020,6021
+Bregenz;6900
+Eisenstadt;7000
+Klagenfurt;9020
+St. Pölten;3100
+Klosterneuburg;3400
+Krems;3500
+Zwettl;3910
+Steyr;4400
+Wels;4600
+Vöcklabruck;4840
+Hallein;5400
+Bischofshofen;5500
+Imst;6460
+Reutte;6600
+Bludenz;6700
+Rankweil;6830
+Mattersburg;7210
+Markt Neuhodis;7341
+Bad Tatzmannsdorf;7431
+Güssing;7540
