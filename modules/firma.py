@@ -137,10 +137,16 @@ class FirmaEditor(ttk.Frame):
         """Hilfsfunktion zum Erstellen von Label/Entry-Paaren in einem Grid."""
         for i, (label_text, field_name) in enumerate(zip(labels, field_names)):
             row = start_row + i
-            # Label
+            # Label (UNVERÄNDERT lassen)
             ttk.Label(parent, text=label_text).grid(row=row, column=0, sticky=W, padx=5, pady=2)
-            # Entry-Feld
-            entry = ttk.Entry(parent, width=40)
+            
+            # Entry-Feld mit VERBESSERTER LESBARKEIT
+            entry = ttk.Entry(parent, width=40, font=('Segoe UI', 10))
+            
+            # Wichtige Änderung: Bessere Textfarbe für bessere Lesbarkeit
+            # Konfiguriere den Entry-Style für dunklen Text
+            entry.configure(foreground='#000000')  # Schwarz für maximale Lesbarkeit
+            
             entry.grid(row=row, column=1, sticky=EW, padx=5, pady=2)
             
             # Feldwert einfügen (mit Formatierung für Dezimalzahlen)
@@ -181,6 +187,8 @@ class FirmaEditor(ttk.Frame):
         """Aktiviert alle Eingabefelder zum Bearbeiten."""
         for entry in self.entries.values():
             entry.config(state=NORMAL)
+            # Textfarbe auch im bearbeitbaren Modus sicherstellen
+            entry.configure(foreground='#000000')
         
         # Bearbeitungsmodus aktivieren
         if hasattr(self.main_app, 'set_edit_mode'):
@@ -190,6 +198,8 @@ class FirmaEditor(ttk.Frame):
         """Deaktiviert alle Eingabefelder (schreibgeschützt)."""
         for entry in self.entries.values():
             entry.config(state=DISABLED)
+            # Textfarbe auch im schreibgeschützten Modus sicherstellen
+            entry.configure(foreground='#000000')
         
         # Bearbeitungsmodus deaktivieren
         if hasattr(self.main_app, 'set_edit_mode'):

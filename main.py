@@ -1,21 +1,38 @@
 #!/usr/bin/env python3
 """
-WS-WAWI26 - Hauptanwendung (modular)
+WS-WAWI26 - Hauptanwendung (modular) mit Lizenzschutz
 Zentrale Steuerung der Warenwirtschaft.
 """
 import tkinter as tk
 from tkinter import ttk
 import ttkbootstrap as ttk
 from ttkbootstrap.constants import *
+import tkinter.messagebox as messagebox
+import sys
+import os
 
-#Themen litera flatly  journal cosmo mint cerulean pulse sandstone sketchy yeti
+# Lizenzmanager importieren
+sys.path.append(os.path.dirname(__file__))
+from license_manager import LicenseManager
+
+#litera flatly  journal cosmo mint cerulean pulse sandstone sketchy yeti
 
 class MainApplication(ttk.Window):
     """Hauptfenster der Anwendung mit modularer Struktur."""
     def __init__(self):
-        super().__init__(themename="yeti")
-        self.title("WS-WAWI26 - Weidlinger-Soft")
-        self.geometry("1100x900")
+        super().__init__(themename="pulse")
+        
+        # Lizenzprüfung vor allem anderen
+        self.license_mgr = LicenseManager()
+        self.license_status = self.license_mgr.validate_license()
+        
+        # Fenster-Titel mit Lizenzinfo
+        license_info = self._get_license_info()
+        self.title(f"WS-WAWI26 Version 0.48 - {license_info} - (c) by Weidlinger-Soft")
+        self.geometry("1000x900")
+        
+        # Lizenz-Warnung bei Bedarf
+        self._show_license_warning()
         
         # Globale Style-Anpassungen für bessere Lesbarkeit
         self._apply_custom_styles()
@@ -25,6 +42,29 @@ class MainApplication(ttk.Window):
         self.current_module = None
         
         self._create_main_interface()
+    
+    def _get_license_info(self):
+        """Gibt Lizenzinfo für Titel zurück"""
+        if not self.license_status['valid']:
+            return "LIZENZ ABGELAUFEN"
+        
+        if self.license_status['type'] == 'trial':
+            return f"Testversion ({self.license_status['days_left']} Tage)"
+        else:
+            return "Vollversion"
+    
+    def _show_license_warning(self):
+        """Zeigt Lizenzwarnung bei Bedarf"""
+        if not self.license_status['valid']:
+            messagebox.showerror(
+                "Lizenz abgelaufen", 
+                "Ihre Lizenz ist abgelaufen. Bitte aktivieren Sie eine neue Lizenz."
+            )
+        elif self.license_status['type'] == 'trial' and self.license_status['days_left'] <= 7:
+            messagebox.showwarning(
+                "Testversion läuft ab", 
+                f"Ihre Testversion läuft in {self.license_status['days_left']} Tagen ab."
+            )
     
     def _apply_custom_styles(self):
         """Wendet benutzerdefinierte Styles für bessere Lesbarkeit an."""
@@ -47,9 +87,13 @@ class MainApplication(ttk.Window):
         main_frame = ttk.Frame(self)
         main_frame.pack(fill=BOTH, expand=YES, padx=10, pady=10)
         
-        # Titel
-        title_label = ttk.Label(main_frame, text="WS-WAWI26 Warenwirtschaft", 
-                               font=("Helvetica", 16, "bold"))
+        # Titel mit Lizenzinfo
+        license_color = '#27AE60' if self.license_status['valid'] else '#E74C3C'
+        title_text = f"WS-WAWI26 Warenwirtschaft - {self._get_license_info()}"
+        
+        title_label = ttk.Label(main_frame, text=title_text, 
+                               font=("Helvetica", 16, "bold"),
+                               foreground=license_color)
         title_label.pack(pady=10)
         
         # Navigations-Frame
@@ -91,9 +135,10 @@ class MainApplication(ttk.Window):
         
         # Fenster-Titel anpassen
         if edit_mode:
-            self.title("WS-WAWI26 - BEARBEITUNGSMODUS - Speichern oder Abbrechen")
+            base_title = f"WS-WAWI26 - {self._get_license_info()} - BEARBEITUNGSMODUS"
+            self.title(f"{base_title} - Speichern oder Abbrechen")
         else:
-            self.title("WS-WAWI26 - Weidlinger-Soft")
+            self.title(f"WS-WAWI26 Version 0.48 - {self._get_license_info()} - (c) by Weidlinger-Soft")
     
     def _clear_module_container(self):
         """Löscht alle Widgets aus dem Modul-Container."""
@@ -114,7 +159,7 @@ class MainApplication(ttk.Window):
         self._clear_module_container()
         from modules.firma import FirmaEditor
         self.current_module = FirmaEditor(self.module_container)
-        self.title("WS-WAWI26 - Firmenstammdaten")
+        self.title(f"WS-WAWI26 - {self._get_license_info()} - Firmenstammdaten")
     
     def _show_kunden(self):
         """Zeigt das Kunden-Modul."""
@@ -125,7 +170,7 @@ class MainApplication(ttk.Window):
         self._clear_module_container()
         from modules.kunden import KundenEditor
         self.current_module = KundenEditor(self.module_container)
-        self.title("WS-WAWI26 - Kundenverwaltung")
+        self.title(f"WS-WAWI26 - {self._get_license_info()} - Kundenverwaltung")
     
     def _show_lieferanten(self):
         """Zeigt das Lieferanten-Modul."""
@@ -136,7 +181,7 @@ class MainApplication(ttk.Window):
         self._clear_module_container()
         from modules.lieferanten import LieferantenEditor
         self.current_module = LieferantenEditor(self.module_container)
-        self.title("WS-WAWI26 - Lieferantenverwaltung")
+        self.title(f"WS-WAWI26 - {self._get_license_info()} - Lieferantenverwaltung")
     
     def _show_artikel(self):
         """Zeigt das Artikel-Modul."""
@@ -147,7 +192,7 @@ class MainApplication(ttk.Window):
         self._clear_module_container()
         from modules.artikel import ArtikelEditor
         self.current_module = ArtikelEditor(self.module_container)
-        self.title("WS-WAWI26 - Artikelverwaltung")
+        self.title(f"WS-WAWI26 - {self._get_license_info()} - Artikelverwaltung")
 
     
     def _show_auftraege(self):
@@ -160,7 +205,7 @@ class MainApplication(ttk.Window):
         placeholder = ttk.Label(self.module_container, text="Aufträge-Modul - In Entwicklung", 
                                font=("Helvetica", 14))
         placeholder.pack(expand=YES)
-        self.title("WS-WAWI26 - Auftragsverwaltung")
+        self.title(f"WS-WAWI26 - {self._get_license_info()} - Auftragsverwaltung")
  
     def _show_einstellungen(self):
         """Zeigt das Einstellungen-Modul."""
@@ -171,12 +216,11 @@ class MainApplication(ttk.Window):
         self._clear_module_container()
         from modules.einstellungen import EinstellungenEditor
         self.current_module = EinstellungenEditor(self.module_container)
-        self.title("WS-WAWI26 - Einstellungen")
+        self.title(f"WS-WAWI26 - {self._get_license_info()} - Einstellungen")
 
     
     def _show_edit_mode_warning(self):
         """Zeigt eine Warnung an, dass Bearbeitungsmodus aktiv ist."""
-        import tkinter.messagebox as messagebox
         messagebox.showwarning(
             "Bearbeitungsmodus aktiv", 
             "Sie befinden sich im Bearbeitungsmodus.\n\n" 
